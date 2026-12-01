@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row between">
+  <h1>Hi{% if user.name %}, {{ user.name }}{% endif %}</h1>
+  <form method="post" action="/run">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button class="primary" {% if running %}disabled{% endif %}>{{ 'Searching…' if running else 'Search now' }}</button>
+  </form>
+</div>
+
+{% if not (user.target_titles or user.skills) %}
+<div class="card callout">
+  <h2>Get started</h2>
+  <ol>
+    <li><a href="/resume">Upload your resume</a> so JobScout knows your titles, skills and schooling.</li>
+    <li><a href="/settings">Set your location, radius and how often to search</a> (daily or weekly).</li>
+    <li>Hit <em>Search now</em>, or wait for the schedule. You'll be notified when new jobs come in.</li>
+  </ol>
+</div>
+{% endif %}
+{% if not sources %}
+<div class="card warn">No job sources are configured on this server. Add <code>ADZUNA_APP_ID</code>/<code>ADZUNA_APP_KEY</code> (and optionally USAJOBS keys) to <code>.env</code>, or set <code>DEMO_MODE=true</code> to try it with fake data.</div>
+{% endif %}
+
+<div class="stats">
+  <div class="stat card"><div class="n">{{ new_count }}</div><div class="muted">new jobs</div></div>
+  <div class="stat card"><div class="n">{{ counts.get('match', 0) }}</div><div class="muted">matches near {{ user.location or 'you' }}</div></div>
+  <div class="stat card"><div class="n">{{ counts.get('similar', 0) }}</div><div class="muted">similar roles tracked</div></div>
+  <div class="stat card"><div class="n">{{ user.frequency|capitalize }}</div><div class="muted">{% if user.last_run_at %}last run {{ user.last_run_at.strftime('%b %d %H:%M') }} UTC{% else %}not run yet{% endif %}</div></div>
+</div>
+
+<section class="card">
+  <div class="row between"><h2>Best new matches near you</h2><a href="/jobs?kind=match&new=1">See all new</a></div>
+  {% if new_matches %}
+  <table class="jobs"><thead><tr><th>Job</th><th>Level</th><th>Pay</th><th>Exp.</th><th>Match</th></tr></thead>
+  <tbody>{% for j in new_matches %}{% include "_job_row.html" %}{% endfor %}</tbody></table>
+  {% else %}<p class="muted">No new matches yet.</p>{% endif %}
+</section>
+
+<section class="card">
+  <div class="row between"><h2>Similar roles: pay by level</h2><a href="/compare">Compare companies</a></div>
+  {% if levels %}
+  <table><thead><tr><th>Level</th><th>Postings</th><th>Median pay</th><th>Range</th><th>Avg. experience asked</th><th>Est. years at level</th></tr></thead>
+  <tbody>{% for l in levels %}<tr>
+    <td>{{ l.level }}</td><td>{{ l.count }}</td><td>{{ l.median_pay|money }}</td>
+    <td>{{ l.min_pay|kmoney }}–{{ l.max_pay|kmoney }}</td>
+    <td>{{ '%.1f yrs'|format(l.avg_years) if l.avg_years is not none else '—' }}</td>
+    <td>{{ '%.1f yrs'|format(l.years_in_level) if l.years_in_level is defined else '—' }}</td>
+  </tr>{% endfor %}</tbody></table>
+  {% else %}<p class="muted">Run a search to collect similar roles.</p>{% endif %}
+</section>
+
+<section class="card">
+  <h2>What gets searched</h2>
+  {% if queries %}<ul class="small">{% for q in queries %}<li><span class="pill">{{ q.kind }}</span> {{ q.what or ('any of: ' ~ q.what_or|join(', ')) }}{% if q.where %} within {{ q.radius_miles }} mi of {{ q.where }}{% else %} (nationwide){% endif %}</li>{% endfor %}</ul>
+  {% else %}<p class="muted">Nothing yet. Add a resume and a location.</p>{% endif %}
+  <p class="small muted">Sources: {{ sources|join(', ') or 'none' }}</p>
+  {% if runs %}<h3>Recent runs</h3><ul class="small">{% for r in runs %}<li>{{ r.started_at.strftime('%b %d %H:%M') }} ({{ r.trigger }}): {{ r.found }} seen, {{ r.new }} new{% if r.errors %} <span class="error" title="{{ r.errors }}">· errors (hover)</span>{% endif %}</li>{% endfor %}</ul>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Pay &amp; levels by company</h1>
+<form class="filters card" method="get">
+  <select name="scope">
+    <option value="similar" {{ 'selected' if scope=='similar' }}>Similar careers</option>
+    <option value="match" {{ 'selected' if scope=='match' }}>Jobs near me</option>
+    <option value="all" {{ 'selected' if scope=='all' }}>Everything</option>
+  </select>
+  <input name="q" value="{{ q }}" placeholder="Filter by title, e.g. data analyst">
+  <label>Min. postings per company <input type="number" name="min_postings" min="1" value="{{ min_postings }}" style="width:5em"></label>
+  <button>Update</button>
+</form>
+<p class="muted small">Based on {{ total }} postings collected so far. Pay is the midpoint of each posting's range. <em>Years at level</em> is estimated from the gap in experience employers ask for between one level and the next. Job boards rarely publish promotion timelines, so treat it as a rough guide.</p>
+
+<section class="card scroll">
+  <h2>By level</h2>
+  <table><thead><tr><th>Level</th><th>Postings</th><th>Avg. pay</th><th>Median</th><th>Lowest–highest</th><th>Avg. experience asked</th><th>Est. years at level</th></tr></thead>
+  <tbody>{% for l in levels %}<tr>
+    <td><strong>{{ l.level }}</strong></td><td>{{ l.count }}</td><td>{{ l.avg_pay|money }}</td><td>{{ l.median_pay|money }}</td>
+    <td>{{ l.min_pay|kmoney }}–{{ l.max_pay|kmoney }}</td>
+    <td>{{ '%.1f yrs'|format(l.avg_years) if l.avg_years is not none else '—' }} <span class="muted small">({{ l.years_count }})</span></td>
+    <td>{{ '%.1f yrs'|format(l.years_in_level) if l.years_in_level is defined else '—' }}</td>
+  </tr>{% else %}<tr><td colspan="7" class="muted">No data yet.</td></tr>{% endfor %}</tbody></table>
+</section>
+
+<section class="card scroll">
+  <h2>By company</h2>
+  <p class="muted small">Each cell: average pay / average years of experience asked (number of postings).</p>
+  <table class="matrix"><thead><tr><th>Company</th><th>Overall avg.</th>{% for l in level_cols %}<th>{{ l }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for r in companies %}<tr>
+    <td><strong>{{ r.company }}</strong></td>
+    <td>{{ r.overall.avg_pay|kmoney }} <span class="muted small">({{ r.overall.count }})</span></td>
+    {% for l in level_cols %}{% set c = r.cells.get(l) %}
+    <td>{% if c %}{{ c.avg_pay|kmoney }}<br><span class="muted small">{{ '%.0f yrs'|format(c.avg_years) if c.avg_years is not none else '? yrs' }} ({{ c.count }}){% if r.progression.get(l) is not none %} · ~{{ '%.0f'|format(r.progression[l]) }}y→next{% endif %}</span>{% endif %}</td>
+    {% endfor %}
+  </tr>{% else %}<tr><td colspan="{{ level_cols|length + 2 }}" class="muted">No data yet.</td></tr>{% endfor %}</tbody></table>
+</section>
+{% endblock %}

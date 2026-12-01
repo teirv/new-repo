@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}JobScout{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="manifest" href="/static/manifest.json">
+  <meta name="theme-color" content="#1f6feb">
+</head>
+<body>
+{% if user %}
+<header class="topbar">
+  <a class="brand" href="/">JobScout</a>
+  <nav>
+    <a href="/">Dashboard</a>
+    <a href="/jobs">Jobs</a>
+    <a href="/compare">Pay &amp; levels</a>
+    <a href="/resume">Resume</a>
+    <a href="/settings">Settings</a>
+    <a href="/notifications" class="bell" title="Notifications">🔔{% if unread %}<span class="badge" id="unread">{{ unread }}</span>{% else %}<span class="badge hidden" id="unread"></span>{% endif %}</a>
+    <form method="post" action="/logout" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="link">Log out</button></form>
+  </nav>
+</header>
+{% endif %}
+<main>
+  {% if flash %}<div class="flash">{{ flash }}</div>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+{% if user %}
+<script>window.JOBSCOUT_BROWSER_NOTIFY = {{ 'true' if user.notify_browser else 'false' }};</script>
+<script src="/static/app.js"></script>
+{% endif %}
+</body>
+</html>

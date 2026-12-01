@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Notifications</h1>
+{% for n in items %}
+<div class="card">
+  <div class="row between"><strong>{{ n.title }}</strong><span class="muted small">{{ n.created_at.strftime('%b %d %H:%M') }} UTC</span></div>
+  <pre class="body">{{ n.body }}</pre>
+  {% if n.link %}<a href="{{ n.link }}">Open</a>{% endif %}
+</div>
+{% else %}<p class="muted">No notifications yet.</p>{% endfor %}
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Settings</h1>
+<form method="post" action="/settings">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<section class="card">
+  <h2>Search area &amp; schedule</h2>
+  <label>Name <input name="name" value="{{ user.name }}"></label>
+  <label>Location (city, state or ZIP) <input name="location" value="{{ user.location }}" placeholder="Denver, CO"></label>
+  <label>Radius (miles) <input type="number" name="radius_miles" min="1" max="500" value="{{ user.radius_miles }}"></label>
+  <label>How often to search
+    <select name="frequency">
+      <option value="daily" {{ 'selected' if user.frequency=='daily' }}>Every day</option>
+      <option value="weekly" {{ 'selected' if user.frequency=='weekly' }}>Every week</option>
+      <option value="off" {{ 'selected' if user.frequency=='off' }}>Only when I click Search now</option>
+    </select></label>
+  <label>Similar-career search covers
+    <select name="similar_scope">
+      <option value="nationwide" {{ 'selected' if user.similar_scope=='nationwide' }}>Nationwide (better pay comparison)</option>
+      <option value="radius" {{ 'selected' if user.similar_scope=='radius' }}>Only my radius</option>
+    </select></label>
+  <label>Minimum match score for nearby jobs (%) <input type="number" name="min_match_score" min="0" max="100" value="{{ (user.min_match_score*100)|round|int }}"></label>
+</section>
+<section class="card">
+  <h2>Notifications</h2>
+  <label class="check"><input type="checkbox" name="notify_browser" value="true" {{ 'checked' if user.notify_browser }}> Browser notifications (while JobScout is open in a tab) <button type="button" id="enable-browser" class="small">Allow in this browser</button></label>
+  <label class="check"><input type="checkbox" name="notify_email" value="true" {{ 'checked' if user.notify_email }} {{ '' if email_ok else 'disabled' }}> Email me at {{ user.email }}{% if not email_ok %} <span class="muted small">(server has no SMTP settings)</span>{% endif %}</label>
+  <label>Phone push via <a href="https://ntfy.sh" target="_blank" rel="noopener">ntfy</a>: topic name
+    <input name="ntfy_topic" value="{{ user.ntfy_topic }}" placeholder="{{ suggested_topic }}">
+    <span class="muted small">Install the ntfy app and subscribe to this topic on {{ ntfy_server }}. Pick a hard-to-guess name, because anyone who knows it can read the messages.</span></label>
+  <label>Webhook URL (Discord, Slack, Home Assistant…) <input name="webhook_url" value="{{ user.webhook_url }}" placeholder="https://discord.com/api/webhooks/..."></label>
+</section>
+<button class="primary">Save settings</button>
+</form>
+<form method="post" action="/settings/test-notification" class="spaced"><input type="hidden" name="csrf" value="{{ csrf }}"><button>Send test notification</button></form>
+<section class="card">
+  <h2>Change password</h2>
+  <form method="post" action="/settings/password">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Current password <input type="password" name="current" required></label>
+    <label>New password <input type="password" name="new" minlength="8" required></label>
+    <button>Change password</button>
+  </form>
+</section>
+{% endblock %}

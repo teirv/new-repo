@@ -1,0 +1,11 @@
+<tr class="{{ 'new' if j.is_new }}">
+  <td>
+    <a href="/jobs/{{ j.id }}"><strong>{{ j.title }}</strong></a>{% if j.is_new %} <span class="pill new">new</span>{% endif %}
+    {% if j.source == 'demo' %} <span class="pill warn">demo data</span>{% endif %}
+    <div class="muted small">{{ j.company }} · {{ j.location }}</div>
+  </td>
+  <td><span class="pill">{{ j.level }}</span></td>
+  <td>{% if j.salary_min or j.salary_max %}{{ j.salary_min|kmoney }}–{{ j.salary_max|kmoney }}{% if j.salary_estimated %} <span class="muted small" title="Estimated by the job board">est.</span>{% endif %}{% else %}<span class="muted">—</span>{% endif %}</td>
+  <td>{{ '%g'|format(j.years_required) ~ '+ yrs' if j.years_required is not none else '—' }}</td>
+  <td><div class="meter" title="{{ (j.match_score*100)|round|int }}% match"><span style="width: {{ (j.match_score*100)|round|int }}%"></span></div><span class="small">{{ (j.match_score*100)|round|int }}%</span></td>
+</tr>

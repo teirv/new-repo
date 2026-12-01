@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Resume &amp; search profile</h1>
+<section class="card">
+  <h2>Upload resume</h2>
+  <form method="post" action="/resume" enctype="multipart/form-data" class="row">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="file" name="file" accept=".pdf,.docx,.txt,.md" required>
+    <button class="primary">Upload &amp; parse</button>
+  </form>
+  {% if resume %}<p class="muted small">Current: {{ resume.filename }}, uploaded {{ resume.uploaded_at.strftime('%b %d, %Y') }}</p>{% endif %}
+  <p class="muted small">PDF, DOCX or TXT, up to 5 MB. Parsing happens on this server and nothing is sent to a third party.</p>
+</section>
+<section class="card">
+  <h2>Profile used for searching</h2>
+  <p class="muted small">Pre-filled from your resume. Edit freely, separating items with commas.</p>
+  <form method="post" action="/profile">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Job titles to search (most relevant first)<textarea name="titles" rows="2">{{ (user.target_titles or [])|join(', ') }}</textarea></label>
+    <label>Skills<textarea name="skills" rows="4">{{ (user.skills or [])|join(', ') }}</textarea></label>
+    <label>Education<textarea name="degrees" rows="2">{{ (user.degrees or [])|join(', ') }}</textarea></label>
+    <label>Years of experience <input type="number" step="0.5" min="0" name="years_experience" value="{{ user.years_experience }}"></label>
+    <button class="primary">Save profile</button>
+  </form>
+</section>
+{% if resume %}<details class="card"><summary>Extracted resume text</summary><pre class="desc">{{ resume.text }}</pre></details>{% endif %}
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="/jobs?kind={{ job.kind }}">← Back to jobs</a></p>
+<div class="card">
+  <h1>{{ job.title }}</h1>
+  <p class="muted">{{ job.company }} · {{ job.location }} · via {{ job.source }}{% if job.source == 'demo' %} <span class="pill warn">demo data</span>{% endif %}</p>
+  <div class="stats">
+    <div class="stat"><div class="n">{% if job.salary_min or job.salary_max %}{{ job.salary_min|kmoney }}–{{ job.salary_max|kmoney }}{% else %}—{% endif %}</div><div class="muted">{{ 'estimated pay' if job.salary_estimated else 'pay' }}</div></div>
+    <div class="stat"><div class="n">{{ job.level }}</div><div class="muted">level</div></div>
+    <div class="stat"><div class="n">{{ '%g+'|format(job.years_required) if job.years_required is not none else '—' }}</div><div class="muted">years asked</div></div>
+    <div class="stat"><div class="n">{{ (job.match_score*100)|round|int }}%</div><div class="muted">resume match</div></div>
+  </div>
+  {% if peer and peer.median_pay %}<p>Median pay for <strong>{{ job.level }}</strong> roles you're tracking: <strong>{{ peer.median_pay|money }}</strong> across {{ peer.pay_count }} postings.</p>{% endif %}
+  {% if job.matched_skills %}<p>Your skills it mentions: {% for s in job.matched_skills %}<span class="pill ok">{{ s }}</span> {% endfor %}</p>{% endif %}
+  <div class="desc">{{ job.description }}</div>
+  <div class="row">
+    {% if job.url %}<a class="button primary" href="{{ job.url }}" target="_blank" rel="noopener noreferrer">View &amp; apply</a>{% endif %}
+    <form method="post" action="/jobs/{{ job.id }}/save"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="back" value="/jobs/{{ job.id }}"><button>{{ 'Unsave' if job.saved else 'Save' }}</button></form>
+    <form method="post" action="/jobs/{{ job.id }}/hide"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="back" value="/jobs"><button>Hide</button></form>
+  </div>
+</div>
+{% endblock %}

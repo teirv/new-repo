@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row between">
+  <h1>Jobs</h1>
+  <form method="post" action="/jobs/mark-seen"><input type="hidden" name="csrf" value="{{ csrf }}"><button>Mark all seen</button></form>
+</div>
+<div class="tabs">
+  <a class="{{ 'active' if kind=='match' }}" href="/jobs?kind=match">Near me, fits my resume</a>
+  <a class="{{ 'active' if kind=='similar' }}" href="/jobs?kind=similar">Similar careers</a>
+  <a class="{{ 'active' if kind=='all' }}" href="/jobs?kind=all">All</a>
+</div>
+<form class="filters card" method="get">
+  <input type="hidden" name="kind" value="{{ kind }}">
+  <input name="q" value="{{ q }}" placeholder="Search title, company, place">
+  <select name="level"><option value="">Any level</option>{% for l in levels %}<option {{ 'selected' if l==level }}>{{ l }}</option>{% endfor %}</select>
+  <select name="sort"><option value="score" {{ 'selected' if sort=='score' }}>Best match</option><option value="pay" {{ 'selected' if sort=='pay' }}>Highest pay</option><option value="date" {{ 'selected' if sort=='date' }}>Newest</option></select>
+  <label class="check"><input type="checkbox" name="new" value="1" {{ 'checked' if new }}> New only</label>
+  <label class="check"><input type="checkbox" name="saved" value="1" {{ 'checked' if saved }}> Saved</label>
+  <button>Filter</button>
+</form>
+<p class="muted small">{{ total }} jobs</p>
+<div class="card scroll">
+<table class="jobs"><thead><tr><th>Job</th><th>Level</th><th>Pay</th><th>Exp.</th><th>Match</th></tr></thead>
+<tbody>{% for j in jobs %}{% include "_job_row.html" %}{% else %}<tr><td colspan="5" class="muted">Nothing here yet.</td></tr>{% endfor %}</tbody></table>
+</div>
+{% if pages > 1 %}<div class="pager">{% for p in range(1, pages+1) %}<a class="{{ 'active' if p==page }}" href="?kind={{ kind }}&q={{ q|urlencode }}&level={{ level|urlencode }}&sort={{ sort }}&new={{ new }}&saved={{ saved }}&page={{ p }}">{{ p }}</a>{% endfor %}</div>{% endif %}
+{% endblock %}
